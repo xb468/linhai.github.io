@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>麟海电竞派单平台 - 打手端</title>
+</head>
+<body>
+    <!-- 主iframe容器 -->
+    <iframe id="mainFrame" src="http://160.202.237.178/login.php" style="width: 100%; height: 100vh; border: none;"></iframe>
+
+    <script>
+        // 获取iframe元素
+        const mainFrame = document.getElementById('mainFrame');
+        
+        // 监听iframe的加载事件
+        mainFrame.addEventListener('load', function() {
+            try {
+                // 尝试获取iframe当前URL
+                const currentUrl = mainFrame.contentWindow.location.href;
+                console.log('当前页面URL:', currentUrl);
+                
+                // 检查是否登录成功（根据URL判断）
+                if (currentUrl.includes('hander_index.php') || 
+                    currentUrl.includes('business_index.php') || 
+                    currentUrl.includes('admin_index.php')) {
+                    console.log('登录成功，当前页面:', currentUrl);
+                    
+                    // 根据用户类型设置不同的默认页面
+                    if (currentUrl.includes('hander_index.php')) {
+                        console.log('用户类型: 打手');
+                    } else if (currentUrl.includes('business_index.php')) {
+                        console.log('用户类型: 商家');
+                    } else if (currentUrl.includes('admin_index.php')) {
+                        console.log('用户类型: 管理员');
+                    }
+                }
+            } catch (e) {
+                // 跨域限制，无法直接访问iframe内的URL
+                console.log('无法访问iframe内部URL（跨域限制）');
+                
+                // 使用postMessage进行跨域通信
+                mainFrame.contentWindow.postMessage({type: 'getCurrentPage'}, '*');
+            }
+        });
+        
+        // 监听来自iframe的消息
+        window.addEventListener('message', function(event) {
+            if (event.data && event.data.type === 'currentPage') {
+                console.log('收到页面信息:', event.data.page);
+                
+                if (event.data.page.includes('hander_index.php')) {
+                    console.log('用户已登录为打手');
+                }
+            }
+        });
+        
+        // 导航函数
+        function navigateTo(url) {
+            mainFrame.src = url;
+        }
+        
+        // 暴露导航函数到全局
+        window.navigateTo = navigateTo;
+        
+        // 处理URL参数中的页面跳转
+        const urlParams = new URLSearchParams(window.location.search);
+        const page = urlParams.get('page');
+        if (page) {
+            navigateTo('http://160.202.237.178/' + page);
+        }
+    </script>
+</body>
+</html>
